@@ -1,0 +1,27 @@
+{
+  "estado": "NOTA_CONFIRMADA",
+  "os": 1063,
+  "tipo": "PECAS",
+  "pdf": {
+    "numero": "284",
+    "serie": "1",
+    "emissao": "22102026",
+    "metodo": "chave NF-e com dígito verificador",
+    "arquivo": "C:\\Users\\ferna\\Desktop\\Sistema Jamse\\validador_de_frotas\\validador_general\\notas_baixadas\\OUTUBRO\\POXOREU 2do FECHAMENTO\\OS 1063 PÇ.pdf",
+    "os": 1063,
+    "tipo": "PECAS"
+  },
+  "sesion": "C:\\Users\\ferna\\Desktop\\gerente_global_integrado\\gerente_global_integrado\\resultados\\20261102_112505_468283",
+  "hora": "2026-11-02T11:25:53",
+  "confirmacion": {
+    "x": 229,
+    "y": 409,
+    "valor": "100.00",
+    "tipo": "PECAS",
+    "data": "22102026",
+    "conferido": 1,
+    "os": 1063,
+    "numero": "284",
+    "metodo": "OCR_NOTAS"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "estado": "NOTA_CONFIRMADA",
+  "os": 518,
+  "tipo": "PECAS",
+  "pdf": {
+    "numero": "5580",
+    "serie": "1",
+    "emissao": "09092026",
+    "metodo": "chave NF-e com dígito verificador",
+    "arquivo": "C:\\Users\\ferna\\Desktop\\Sistema Jamse\\validador_de_frotas\\validador_general\\notas_baixadas\\NOVEMBRO\\CARAA\\OS 518 PÇ.pdf",
+    "os": 518,
+    "tipo": "PECAS"
+  },
+  "sesion": "C:\\Users\\ferna\\Desktop\\gerente_global_integrado\\gerente_global_integrado\\resultados\\20261101_230635_256156",
+  "hora": "2026-11-01T23:07:20",
+  "confirmacion": {
+    "x": 230,
+    "y": 409,
+    "valor": "35.30",
+    "tipo": "PECAS",
+    "data": "09092026",
+    "conferido": 1,
+    "os": 518,
+    "numero": "5580",
+    "metodo": "OCR_NOTAS"
+  }
+}
