@@ -127,7 +127,7 @@ def read_field(image,rect,field,expected,evidence,memory=None,learned=None):
             if mode=='binario':prepared=prepared.point(lambda v:0 if v<175 else 255)
         prepared=ImageOps.expand(prepared,border=8,fill='white')
         raw=run_tesseract(prepared.resize((prepared.width*scale,prepared.height*scale)),psm=psm,
-                         digits_only=(field in ('numero','emissao','entrada') or (field=='serie' and str(ct=lcted).isdigit())))
+                         digits_only=(field in ('numero','emissao','entrada') or (field=='serie' and str(expected).isdigit())))
         info={'escala':scale,'psm':psm,'preparacion':mode,'zona':list(area),'origen':source,'texto':raw.strip()}
         try:value=normalized_field(raw,field)
         except Exception as exc:

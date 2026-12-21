@@ -131,7 +131,16 @@ class SaveProbe(FormProbe):
         self.log('GUARDADO_DIRECTO_SIN_RELECTURA',os=self.state['os'],tipo=self.state['tipo'])
         journal=ROOT/'diario_guardado';journal.mkdir(exist_ok=True)
         path=journal/(journal_key(self.state)+'.json')
-        reserve(path,self.state)
+        if self.state.pop('rearmar_duplicado',False):
+            path=Path(self.state['diario'])
+            entry=json.loads(path.read_text(encoding='utf-8'))
+            if entry['estado']!='GUARDADO_POR_CONFIRMAR':raise RuntimeError('La nota ya fue confirmada; no repetir.')
+            entry.setdefault('rechazos',[]).append(self.state.pop('rechazo_serie'))
+            entry['serie_enviada']=self.state['pdf']['serie']
+            json_write(path,entry)
+            self.log('REINTENTO_DUPLICADO_SERVICIOS',serie=self.state['pdf']['serie'])
+        else:
+            reserve(path,self.state)
         self.state['diario']=str(path)
         self.state['estado_guardado']='GUARDADO_POR_CONFIRMAR'
         json_write(self.args.estado,self.state)
@@ -139,6 +148,39 @@ class SaveProbe(FormProbe):
         l,t,r,b=target['rect']
         return dict(hwnd=target['hwnd'],pid=target['pid'],x=l+int(point['x']),y=t+int(point['y']),
                     left=l,top=t,width=r-l,height=b-t,salvar_hwnd=point.get('handle',0))
+
+    def revisar_serie(self):
+        if self.state['tipo']!='SERVICOS':raise RuntimeError('No se cambia la serie de piezas.')
+        target=self.active()
+        if target['hwnd']==self.state['ventana_os']['hwnd']:
+            return {'accion':'LISTA'}
+        if target['hwnd']==self.state['ventana_formulario']['hwnd']:
+            raise RuntimeError('El formulario sigue abierto sin un aviso de duplicado confirmado.')
+        target,image=self.capture(target,'rechazo_serie_servicios_'+str(time.time_ns()))
+        from PIL import Image
+        from apoio_passo3 import run_tesseract
+        from series_servicios import duplicated,next_series
+        im=Image.open(image).convert('RGB')
+        text=run_tesseract(im.resize((im.width*3,im.height*3)),psm=6)
+        self.log('AVISO_TRAS_SALVAR',texto=text,serie=self.state['pdf']['serie'])
+        if not duplicated(text):raise RuntimeError('El aviso no confirmó una nota duplicada. No se cambia la serie.')
+        letter=next_series(self.state['pdf']['serie'],self.state.get('series_rechazadas',[]))
+        self.state['rechazo_serie']={'hwnd':target['hwnd'],'serie':self.state['pdf']['serie'],'siguiente':letter,'texto':text}
+        json_write(self.args.estado,self.state)
+        return {'accion':'DUPLICADA','hwnd':target['hwnd'],'serie':letter}
+
+    def rearmar(self):
+        if self.state['tipo']!='SERVICOS' or not self.state.get('rechazo_serie'):
+            raise RuntimeError('No existe rechazo explícito que permita otro guardado.')
+        target=self.active()
+        if target['hwnd']!=self.state['ventana_formulario']['hwnd']:
+            raise RuntimeError('No volvió al mismo formulario tras cerrar el aviso.')
+        rejection=self.state['rechazo_serie']
+        self.state.setdefault('series_rechazadas',[]).append(rejection['serie'])
+        self.state['pdf']['serie']=rejection['siguiente']
+        self.state['rearmar_duplicado']=True
+        json_write(self.args.estado,self.state)
+        return self.armar()
 
     def confirmar(self):
         if self.state.get('estado_guardado')!='GUARDADO_POR_CONFIRMAR':
@@ -173,7 +215,7 @@ class SaveProbe(FormProbe):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('action',nargs='?',choices=['preparar','campos','verificar','opcion','armar','confirmar'])
+    p.add_argument('action',nargs='?',choices=['preparar','campos','verificar','opcion','armar','revisar_serie','rearmar','confirmar'])
     p.add_argument('--os',type=int)
     p.add_argument('--pasta');p.add_argument('--tipo',choices=['PECAS','SERVICOS'])
     p.add_argument('--estado',required=True);p.add_argument('--saida')
